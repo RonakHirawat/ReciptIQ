@@ -1,0 +1,3 @@
+This folder is reserved for future ML models.
+- impulse_model.pkl
+- category_model.pkl

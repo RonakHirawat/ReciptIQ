@@ -1,0 +1,136 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Syne:wght@400..800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #000000;
+    color: #e8e8f0;
+    @apply font-mono antialiased overflow-x-hidden;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-syne font-bold;
+    color: #e8e8f0;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    background-color: rgba(19, 19, 26, 0.8);
+    @apply backdrop-blur-md border border-border rounded-2xl shadow-lg;
+  }
+  
+  .glass-panel {
+    background-color: rgba(28, 28, 40, 0.8);
+    @apply backdrop-blur-md border border-border rounded-xl;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 10px rgba(127, 255, 110, 0.5);
+  }
+  
+  .glow-border {
+    box-shadow: 0 0 15px -3px rgba(127, 255, 110, 0.3);
+  }
+
+  .text-accent {
+    color: #7fff6e !important;
+  }
+
+  .bg-accent {
+    background-color: #7fff6e !important;
+  }
+
+  .border-border {
+    border-color: #2a2a3d !important;
+  }
+
+  .glass-card, .glass-panel {
+    border-color: #2a2a3d !important;
+  }
+
+  header {
+    border-bottom: 1px solid rgba(42, 42, 61, 0.5) !important;
+  }
+
+  /* Fix for NavLink active state borders */
+  .border-accent\/20 {
+    border-color: rgba(127, 255, 110, 0.2) !important;
+  }
+
+  .border-border\/50 {
+    border-color: rgba(42, 42, 61, 0.5) !important;
+  }
+
+  .text-info {
+    color: #6eb5ff !important;
+  }
+
+  .bg-info\/10 {
+    background-color: rgba(110, 181, 255, 0.1) !important;
+  }
+
+  .border-info\/20 {
+    border-color: rgba(110, 181, 255, 0.2) !important;
+  }
+
+  .bg-accent\/10 {
+    background-color: rgba(127, 255, 110, 0.1) !important;
+  }
+
+  /* Core Colors */
+  .text-text-primary { color: #e8e8f0 !important; }
+  .text-text-muted { color: #6b6b80 !important; }
+  .text-danger { color: #ff6b6b !important; }
+  
+  .bg-surface { background-color: #13131a !important; }
+  .bg-secondary { background-color: #1c1c28 !important; }
+  .bg-background { background-color: #000000 !important; }
+  .bg-danger { background-color: #ff6b6b !important; }
+  .bg-info { background-color: #6eb5ff !important; }
+
+  /* Opacity Variants */
+  .bg-surface\/50 { background-color: rgba(19, 19, 26, 0.5) !important; }
+  .bg-surface\/30 { background-color: rgba(19, 19, 26, 0.3) !important; }
+  .bg-background\/80 { background-color: rgba(0, 0, 0, 0.8) !important; }
+  .bg-danger\/5 { background-color: rgba(255, 107, 107, 0.05) !important; }
+  .bg-danger\/10 { background-color: rgba(255, 107, 107, 0.1) !important; }
+  .bg-info\/5 { background-color: rgba(110, 181, 255, 0.05) !important; }
+  .bg-info\/10 { background-color: rgba(110, 181, 255, 0.1) !important; }
+  .bg-info\/20 { background-color: rgba(110, 181, 255, 0.2) !important; }
+  .bg-accent\/5 { background-color: rgba(127, 255, 110, 0.05) !important; }
+
+  /* Border Variants */
+  .border-border\/50 { border-color: rgba(42, 42, 61, 0.5) !important; }
+  .border-accent\/20 { border-color: rgba(127, 255, 110, 0.2) !important; }
+  .border-accent\/30 { border-color: rgba(127, 255, 110, 0.3) !important; }
+  .border-accent\/50 { border-color: rgba(127, 255, 110, 0.5) !important; }
+  .border-info\/20 { border-color: rgba(110, 181, 255, 0.2) !important; }
+  .border-info\/30 { border-color: rgba(110, 181, 255, 0.3) !important; }
+  .border-info\/50 { border-color: rgba(110, 181, 255, 0.5) !important; }
+  .border-danger\/20 { border-color: rgba(255, 107, 107, 0.2) !important; }
+  .border-danger\/30 { border-color: rgba(255, 107, 107, 0.3) !important; }
+  .border-danger\/50 { border-color: rgba(255, 107, 107, 0.5) !important; }
+
+  .stroke-border { stroke: #2a2a3d !important; }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-background;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-border rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-secondary;
+}

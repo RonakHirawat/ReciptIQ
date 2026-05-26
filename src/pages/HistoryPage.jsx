@@ -1,0 +1,17 @@
+import { ReceiptHistory } from "../components/ReceiptHistory";
+import { LatestItemsCard } from "../components/LatestItemsCard";
+
+export function HistoryPage() {
+  return (
+    <div className="max-w-6xl mx-auto h-[80vh] animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+        <div className="lg:col-span-7 h-full">
+          <ReceiptHistory />
+        </div>
+        <div className="lg:col-span-5 h-full">
+          <LatestItemsCard />
+        </div>
+      </div>
+    </div>
+  );
+}
