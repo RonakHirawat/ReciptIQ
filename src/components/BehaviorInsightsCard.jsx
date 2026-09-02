@@ -69,30 +69,30 @@ export function BehaviorInsightsCard() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4 }}
-      className="glass-card p-6 flex flex-col h-full border-accent/20 relative overflow-hidden"
+      className="glass-card p-4 sm:p-6 flex flex-col h-full border-accent/20 relative overflow-hidden min-h-[280px]"
     >
-      <div className="absolute top-0 right-0 p-4 opacity-10">
-        <Sparkles className="w-24 h-24 text-accent" />
+      <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+        <Sparkles className="w-16 h-16 sm:w-24 sm:h-24 text-accent" />
       </div>
 
-      <div className="flex items-center gap-2 mb-6">
-        <Sparkles className="w-5 h-5 text-accent animate-pulse" />
-        <h2 className="text-xl text-text-primary text-glow">Behavior Insights</h2>
+      <div className="flex items-center gap-2 mb-4 sm:mb-6">
+        <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-accent animate-pulse shrink-0" />
+        <h2 className="text-lg sm:text-xl text-text-primary text-glow">Behavior Insights</h2>
       </div>
 
-      <div className="space-y-4 flex-1">
+      <div className="space-y-3 sm:space-y-4 flex-1">
         {INSIGHTS.map((insight, index) => (
           <motion.div
             key={insight.id}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.6 + (index * 0.2) }}
-            className={`flex items-start gap-3 p-4 rounded-xl border backdrop-blur-sm shadow-sm transition-all hover:scale-[1.02] ${insight.color}`}
+            className={`flex items-start gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-xl border backdrop-blur-sm shadow-sm transition-all hover:scale-[1.01] ${insight.color}`}
           >
             <div className="mt-0.5 shrink-0 bg-surface p-1.5 rounded-lg border border-border">
               {insight.icon}
             </div>
-            <p className="text-sm text-text-primary leading-relaxed font-medium">
+            <p className="text-xs sm:text-sm text-text-primary leading-relaxed font-medium">
               {insight.text}
             </p>
           </motion.div>

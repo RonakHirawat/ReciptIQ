@@ -54,28 +54,28 @@ export function SpendingTimelineCard() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.5 }}
-      className="glass-card p-6 flex flex-col h-full hover:glow-border transition-shadow duration-300 min-h-[300px]"
+      className="glass-card p-4 sm:p-6 flex flex-col h-full hover:glow-border transition-shadow duration-300 min-h-[280px] sm:min-h-[300px]"
     >
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl text-text-primary">Spending Timeline</h2>
-        <select className="bg-surface border border-border text-xs text-text-muted rounded-md px-2 py-1 outline-none">
+      <div className="flex justify-between items-center mb-4 sm:mb-6">
+        <h2 className="text-lg sm:text-xl text-text-primary">Spending Timeline</h2>
+        <select className="bg-surface border border-border text-xs text-text-muted rounded-md px-2 py-1 outline-none min-h-[32px]">
           <option>This Week</option>
           <option>Last Week</option>
           <option>This Month</option>
         </select>
       </div>
 
-      <div className="flex-1 w-full relative">
+      <div className="flex-1 w-full relative min-h-[200px]">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+          <AreaChart data={data} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
             <defs>
               <linearGradient id="colorSpend" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#7fff6e" stopOpacity={0.3}/>
                 <stop offset="95%" stopColor="#7fff6e" stopOpacity={0}/>
               </linearGradient>
             </defs>
-            <XAxis dataKey="name" stroke="#6b6b80" fontSize={12} tickLine={false} axisLine={false} />
-            <YAxis stroke="#6b6b80" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value}`} />
+            <XAxis dataKey="name" stroke="#6b6b80" fontSize={11} tickLine={false} axisLine={false} />
+            <YAxis stroke="#6b6b80" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value}`} />
             <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#2a2a3d', strokeWidth: 1, strokeDasharray: '4 4' }} />
             <Area 
               type="monotone" 

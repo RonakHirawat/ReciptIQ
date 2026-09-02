@@ -383,16 +383,16 @@ export function UploadCard() {
         </div>
       )}
 
-      <div className="flex gap-4 w-full">
+      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full">
         <button
           onClick={() => handleOwnershipCheck(false)}
-          className="flex-1 py-3 rounded-lg border border-border hover:bg-secondary hover:border-info/50 transition-all text-text-primary font-medium"
+          className="flex-1 py-3 rounded-lg border border-border hover:bg-secondary hover:border-info/50 transition-all text-text-primary font-medium min-h-[44px]"
         >
           No, just me
         </button>
         <button
           onClick={() => handleOwnershipCheck(true)}
-          className="flex-1 py-3 rounded-lg bg-accent text-[#000] hover:bg-accent/90 shadow-[0_0_15px_rgba(127,255,110,0.3)] font-medium transition-all"
+          className="flex-1 py-3 rounded-lg bg-accent text-[#000] hover:bg-accent/90 shadow-[0_0_15px_rgba(127,255,110,0.3)] font-medium transition-all min-h-[44px]"
         >
           Yes, shared
         </button>
@@ -554,30 +554,30 @@ export function UploadCard() {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass-card p-6 flex flex-col h-[600px] hover:glow-border transition-shadow duration-300"
+      className="glass-card p-4 sm:p-6 flex flex-col min-h-[520px] md:h-[600px] h-auto hover:glow-border transition-shadow duration-300 w-full overflow-hidden"
     >
       <div className="flex items-center justify-between mb-4 shrink-0">
-        <h2 className="text-xl text-text-primary font-syne font-semibold">Upload Receipt</h2>
+        <h2 className="text-lg sm:text-xl text-text-primary font-syne font-semibold">Upload Receipt</h2>
       </div>
 
       {step === 'upload' && (
         <div className="flex bg-secondary p-1 rounded-lg w-full mb-4 shrink-0 shadow-inner">
           <button
             onClick={() => setMode('scan')}
-            className={cn("flex-1 py-2 text-sm font-medium rounded-md transition-all", mode === 'scan' ? "bg-surface shadow border border-border text-accent" : "text-text-muted hover:text-text-primary")}
+            className={cn("flex-1 py-2 text-xs sm:text-sm font-medium rounded-md transition-all min-h-[40px]", mode === 'scan' ? "bg-surface shadow border border-border text-accent" : "text-text-muted hover:text-text-primary")}
           >
             Scan Receipt
           </button>
           <button
             onClick={() => setMode('manual')}
-            className={cn("flex-1 py-2 text-sm font-medium rounded-md transition-all", mode === 'manual' ? "bg-surface shadow border border-border text-accent" : "text-text-muted hover:text-text-primary")}
+            className={cn("flex-1 py-2 text-xs sm:text-sm font-medium rounded-md transition-all min-h-[40px]", mode === 'manual' ? "bg-surface shadow border border-border text-accent" : "text-text-muted hover:text-text-primary")}
           >
             Enter Manually
           </button>
         </div>
       )}
 
-      <div className="flex-1 relative flex flex-col overflow-hidden">
+      <div className="flex-1 relative flex flex-col min-h-0 overflow-y-auto custom-scrollbar">
         <AnimatePresence mode="wait">
           {step === 'upload' && renderUpload()}
           {step === 'scanning' && renderScanning()}

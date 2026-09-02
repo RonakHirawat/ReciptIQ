@@ -48,9 +48,9 @@ export function CategoryBreakdownCard() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3 }}
-      className="glass-card p-6 flex flex-col h-full hover:glow-border transition-shadow duration-300"
+      className="glass-card p-4 sm:p-6 flex flex-col h-full hover:glow-border transition-shadow duration-300 min-h-[280px]"
     >
-      <h2 className="text-xl mb-6 text-text-primary">Category Breakdown</h2>
+      <h2 className="text-lg sm:text-xl mb-4 sm:mb-6 text-text-primary">Category Breakdown</h2>
       
       <div className="space-y-5 flex-1 justify-center flex flex-col">
         {CATEGORIES.length === 0 && (

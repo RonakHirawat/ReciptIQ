@@ -20,7 +20,7 @@ function AppContent() {
       <OnboardingModal />
       <Header />
       
-      <main className="max-w-7xl mx-auto px-4 md:px-8 mt-8 relative z-10">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 md:px-8 mt-4 sm:mt-6 md:mt-8 relative z-10">
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/upload" element={<UploadPage />} />
