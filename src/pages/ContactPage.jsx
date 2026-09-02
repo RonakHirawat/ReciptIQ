@@ -48,7 +48,7 @@ export function ContactPage() {
                 </div>
                 <div>
                   <p className="text-xs text-text-muted">Email Us</p>
-                  <p className="font-medium text-text-primary">goodlog@receiptiq.ai</p>
+                  <p className="font-medium text-text-primary">ronak@receiptiq.ai</p>
                 </div>
               </div>
 
@@ -58,7 +58,7 @@ export function ContactPage() {
                 </div>
                 <div>
                   <p className="text-xs text-text-muted">Call Us</p>
-                  <p className="font-medium text-text-primary">+91 9313747994</p>
+                  <p className="font-medium text-text-primary">+91 9573790070</p>
                 </div>
               </div>
 
@@ -68,7 +68,7 @@ export function ContactPage() {
                 </div>
                 <div>
                   <p className="text-xs text-text-muted">Visit Us</p>
-                  <p className="font-medium text-text-primary">T-402 Abode Valley</p>
+                  <p className="font-medium text-text-primary">Abode_Valley, Puppalaguda, Hyderabad.</p>
                 </div>
               </div>
             </div>
