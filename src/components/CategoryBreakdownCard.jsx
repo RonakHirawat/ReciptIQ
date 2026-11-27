@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useUser } from "../context/UserContext";
 import { getUserSpend } from "../utils/receipt";
+import { formatINRWhole } from "../utils/format";
 
 const COLORS = [
   { color: "bg-danger", shadow: "shadow-[0_0_10px_#ff6b6b]" },
@@ -48,7 +49,7 @@ export function CategoryBreakdownCard() {
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3 }}
+      transition={{ delay: 0.1 }}
       className="glass-card p-4 sm:p-6 flex flex-col h-full hover:glow-border transition-shadow duration-300 min-h-[280px]"
     >
       <h2 className="text-lg sm:text-xl mb-4 sm:mb-6 text-text-primary">Category Breakdown</h2>
@@ -61,13 +62,13 @@ export function CategoryBreakdownCard() {
           <div key={cat.name} className="space-y-2">
             <div className="flex justify-between items-end text-sm">
               <span className="text-text-primary font-medium">{cat.name}</span>
-              <span className="text-text-muted">₹{cat.amount} ({cat.percentage}%)</span>
+              <span className="text-text-muted">{formatINRWhole(cat.amount)} ({cat.percentage}%)</span>
             </div>
             <div className="h-2 w-full bg-surface rounded-full overflow-hidden border border-border/50">
               <motion.div 
                 initial={{ width: 0 }}
                 animate={{ width: `${cat.percentage}%` }}
-                transition={{ duration: 1, delay: 0.5 + (index * 0.1), ease: "easeOut" }}
+                transition={{ duration: 0.8, delay: 0.2 + Math.min(index, 5) * 0.05, ease: "easeOut" }}
                 className={`h-full rounded-full ${cat.color} ${cat.shadow}`}
               />
             </div>

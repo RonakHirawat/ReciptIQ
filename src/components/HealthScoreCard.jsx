@@ -25,8 +25,8 @@ export function HealthScoreCard() {
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-      className="glass-card p-4 sm:p-6 flex flex-col h-full hover:glow-border transition-shadow duration-300 relative overflow-hidden"
+      transition={{ delay: 0.05 }}
+      className="glass-card p-4 sm:p-6 flex flex-col hover:glow-border transition-shadow duration-300 relative overflow-hidden"
     >
       {/* Decorative background glow */}
       <div 
@@ -62,7 +62,7 @@ export function HealthScoreCard() {
               strokeDasharray={circumference}
               initial={{ strokeDashoffset: circumference }}
               animate={{ strokeDashoffset }}
-              transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 }}
+              transition={{ duration: 1.5, ease: "easeOut", delay: 0.2 }}
               style={{ filter: `drop-shadow(0 0 8px ${status.stroke}80)` }}
             />
           </svg>

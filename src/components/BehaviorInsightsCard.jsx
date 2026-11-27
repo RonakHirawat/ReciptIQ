@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
-import { Sparkles, Clock, Repeat, AlertCircle } from "lucide-react";
+import { Sparkles, Repeat, AlertCircle } from "lucide-react";
 import { useUser } from "../context/UserContext";
 import { getUserSpend } from "../utils/receipt";
+import { formatINR } from "../utils/format";
 
 export function BehaviorInsightsCard() {
   const { receipts } = useUser();
@@ -59,7 +60,7 @@ export function BehaviorInsightsCard() {
       INSIGHTS.push({
         id: 3,
         icon: <AlertCircle className="w-5 h-5 text-accent" />,
-        text: `You have scanned ${receipts.length} receipts with a total tracked spend of ₹${totalSpent.toFixed(2)}.`,
+        text: `You have scanned ${receipts.length} receipts with a total tracked spend of ${formatINR(totalSpent)}.`,
         color: "border-accent/30 bg-accent/5",
       });
     }
@@ -68,7 +69,7 @@ export function BehaviorInsightsCard() {
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.4 }}
+      transition={{ delay: 0.1 }}
       className="glass-card p-4 sm:p-6 flex flex-col h-full border-accent/20 relative overflow-hidden min-h-[280px]"
     >
       <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
@@ -86,7 +87,7 @@ export function BehaviorInsightsCard() {
             key={insight.id}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.6 + (index * 0.2) }}
+            transition={{ delay: 0.15 + Math.min(index, 5) * 0.05 }}
             className={`flex items-start gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-xl border backdrop-blur-sm shadow-sm transition-all hover:scale-[1.01] ${insight.color}`}
           >
             <div className="mt-0.5 shrink-0 bg-surface p-1.5 rounded-lg border border-border">

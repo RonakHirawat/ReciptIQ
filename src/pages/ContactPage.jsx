@@ -18,7 +18,7 @@ export function ContactPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-12 w-full">
+    <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8 page-enter pb-12 w-full">
       
       <div className="text-center mb-6 sm:mb-10">
         <h1 className="text-2xl sm:text-3xl font-syne font-bold text-text-primary mb-2 sm:mb-3">Get in Touch</h1>
@@ -84,8 +84,10 @@ export function ContactPage() {
           <form onSubmit={handleSubmit} className="glass-card p-5 sm:p-8 space-y-4 sm:space-y-6">
             <div className="space-y-4">
               <div>
-                <label className="block text-[10px] sm:text-xs text-text-muted mb-1.5 sm:mb-2 uppercase tracking-wider font-bold">Your Name</label>
+                <label htmlFor="contact-name" className="block text-[10px] sm:text-xs text-text-muted mb-1.5 sm:mb-2 uppercase tracking-wider font-bold">Your Name</label>
                 <input 
+                  id="contact-name"
+                  name="name"
                   type="text" 
                   required
                   className="w-full bg-surface border border-border rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-text-primary focus:outline-none focus:border-info/50 transition-colors placeholder:text-text-muted/50 min-h-[44px]"
@@ -94,8 +96,10 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] sm:text-xs text-text-muted mb-1.5 sm:mb-2 uppercase tracking-wider font-bold">Email Address</label>
+                <label htmlFor="contact-email" className="block text-[10px] sm:text-xs text-text-muted mb-1.5 sm:mb-2 uppercase tracking-wider font-bold">Email Address</label>
                 <input 
+                  id="contact-email"
+                  name="email"
                   type="email" 
                   required
                   className="w-full bg-surface border border-border rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-text-primary focus:outline-none focus:border-info/50 transition-colors placeholder:text-text-muted/50 min-h-[44px]"
@@ -104,8 +108,10 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] sm:text-xs text-text-muted mb-1.5 sm:mb-2 uppercase tracking-wider font-bold">Message</label>
+                <label htmlFor="contact-message" className="block text-[10px] sm:text-xs text-text-muted mb-1.5 sm:mb-2 uppercase tracking-wider font-bold">Message</label>
                 <textarea 
+                  id="contact-message"
+                  name="message"
                   required
                   rows={4}
                   className="w-full bg-surface border border-border rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-text-primary focus:outline-none focus:border-info/50 transition-colors placeholder:text-text-muted/50 resize-none"

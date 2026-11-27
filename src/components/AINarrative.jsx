@@ -11,7 +11,7 @@ export function AINarrative() {
     <motion.div 
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: 0.8 }}
+      transition={{ delay: 0.05 }}
       className="glass-card p-6 border-accent/30 relative overflow-hidden group"
     >
       <div className="absolute top-0 right-0 w-32 h-32 bg-accent/5 rounded-full blur-[50px] group-hover:bg-accent/10 transition-colors duration-500" />

@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { UploadCloud, FileText, Loader2, CheckCircle, Users, Split, User, AlertTriangle } from "lucide-react";
 import { cn } from "../utils/cn";
 import { useUser } from "../context/UserContext";
 import { apiUrl } from "../utils/api";
+import { formatINR } from "../utils/format";
 
 export function UploadCard() {
   const { addReceipt } = useUser();
@@ -17,7 +19,8 @@ export function UploadCard() {
   const [userShare, setUserShare] = useState(0);
   const [isGroupExpense, setIsGroupExpense] = useState(null);
   const [splitType, setSplitType] = useState(null);
-  const [numPeople, setNumPeople] = useState(2);
+  const [numPeople, setNumPeople] = useState("2"); // raw input, so the field can be cleared while typing
+  const peopleCount = Math.max(2, parseInt(numPeople, 10) || 2);
   const [customShare, setCustomShare] = useState("");
 
   // Extracted Items State
@@ -36,7 +39,7 @@ export function UploadCard() {
     setUserShare(0);
     setIsGroupExpense(null);
     setSplitType(null);
-    setNumPeople(2);
+    setNumPeople("2");
     setCustomShare("");
     setExtractedItems([]);
     setScanFailed(false);
@@ -117,7 +120,7 @@ export function UploadCard() {
   const confirmOwnershipDetails = () => {
     let finalShare = 0;
     if (splitType === 'equal') {
-      finalShare = totalAmount / numPeople;
+      finalShare = totalAmount / peopleCount;
     } else if (splitType === 'custom') {
       finalShare = parseFloat(customShare) || 0;
     } else if (splitType === 'paid_for_all') {
@@ -163,7 +166,6 @@ export function UploadCard() {
 
     setPendingSave(null);
     setStep('done');
-    setTimeout(resetForm, 6000); // Give user time to read the result
   };
 
   const renderUpload = () => {
@@ -232,8 +234,10 @@ export function UploadCard() {
                       />
                     </div>
                     <button
+                      type="button"
                       onClick={() => setExtractedItems(extractedItems.filter((_, i) => i !== idx))}
-                      className="text-text-muted hover:text-danger hover:bg-danger/10 p-1 rounded-md transition-colors"
+                      aria-label={`Remove ${item.name || "item"}`}
+                      className="text-text-muted hover:text-danger hover:bg-danger/10 rounded-md transition-colors w-9 h-9 shrink-0 flex items-center justify-center text-lg"
                     >
                       ×
                     </button>
@@ -398,7 +402,7 @@ export function UploadCard() {
         <CheckCircle className="w-10 h-10 text-accent" />
       </div>
       <h3 className="text-3xl font-syne font-bold text-text-primary mb-2">
-        ₹{totalAmount.toFixed(2)}
+        {formatINR(totalAmount)}
       </h3>
       <p className="text-text-muted mb-8 text-center">{extractedItems.length} item{extractedItems.length === 1 ? "" : "s"} on this receipt.</p>
 
@@ -427,6 +431,14 @@ export function UploadCard() {
           Yes, shared
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setStep(mode === 'manual' ? 'upload' : 'verify_scan')}
+        className="mt-4 text-sm text-text-muted hover:text-text-primary transition-colors min-h-[40px] px-3"
+      >
+        ← Back
+      </button>
     </motion.div>
   );
 
@@ -472,19 +484,22 @@ export function UploadCard() {
             className="mb-6 space-y-4 overflow-hidden"
           >
             <div>
-              <label className="block text-sm text-text-muted mb-2">Number of people (including you)</label>
+              <label htmlFor="split-people" className="block text-sm text-text-muted mb-2">Number of people (including you)</label>
               <input
+                id="split-people"
                 type="number"
+                inputMode="numeric"
                 min="2"
                 value={numPeople}
-                onChange={e => setNumPeople(Math.max(2, parseInt(e.target.value) || 2))}
+                onChange={e => setNumPeople(e.target.value)}
+                onBlur={() => setNumPeople(String(peopleCount))}
                 className="w-full bg-background border border-border rounded-lg p-3 text-text-primary focus:outline-none focus:border-accent transition-colors"
               />
             </div>
             <div className="p-4 bg-background rounded-lg border border-border flex justify-between items-center">
               <span className="text-text-muted">Your Share</span>
               <span className="text-xl font-syne font-bold text-accent">
-                ₹{(totalAmount / numPeople).toFixed(2)}
+                {formatINR(totalAmount / peopleCount)}
               </span>
             </div>
           </motion.div>
@@ -521,7 +536,7 @@ export function UploadCard() {
             <div className="p-4 bg-background rounded-lg border border-border space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-text-muted">Total Paid</span>
-                <span className="text-text-primary font-medium">₹{totalAmount.toFixed(2)}</span>
+                <span className="text-text-primary font-medium">{formatINR(totalAmount)}</span>
               </div>
               <div className="flex justify-between items-center text-sm border-t border-border pt-3">
                 <span className="text-text-muted">Group tracking</span>
@@ -540,6 +555,13 @@ export function UploadCard() {
         className="w-full py-3 rounded-lg bg-accent text-[#000] font-syne font-bold hover:bg-accent/90 shadow-[0_0_15px_rgba(127,255,110,0.3)] disabled:opacity-50 disabled:cursor-not-allowed transition-all mt-auto"
       >
         Save Expense Data
+      </button>
+      <button
+        type="button"
+        onClick={() => setStep('ownership_check')}
+        className="mt-2 text-sm text-text-muted hover:text-text-primary transition-colors min-h-[40px] self-center px-3"
+      >
+        ← Back
       </button>
     </motion.div>
   );
@@ -604,18 +626,16 @@ export function UploadCard() {
         <div className="p-4 bg-accent/20 rounded-full mb-4 shrink-0">
           <CheckCircle className="w-12 h-12 text-accent" />
         </div>
-        <h3 className="text-2xl font-syne font-bold text-text-primary mb-2">Saved!</h3>
-
-
+        <h3 className="text-2xl font-syne font-bold text-text-primary mb-6">Saved!</h3>
 
         <div className="w-full p-4 bg-background rounded-lg border border-border text-sm space-y-3 mt-auto shrink-0">
           <div className="flex justify-between items-center">
             <span className="text-text-muted">Total Amount</span>
-            <span className="text-text-primary font-medium">₹{totalAmount.toFixed(2)}</span>
+            <span className="text-text-primary font-medium">{formatINR(totalAmount)}</span>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-text-muted">Your Share</span>
-            <span className="text-accent font-bold text-lg">₹{(userShare || 0).toFixed(2)}</span>
+            <span className="text-accent font-bold text-lg">{formatINR(userShare ?? 0)}</span>
           </div>
           <div className="flex justify-between items-center border-t border-border pt-3 mt-1">
             <span className="text-text-muted">Type</span>
@@ -623,6 +643,22 @@ export function UploadCard() {
               {isGroupExpense ? splitType?.replace(/_/g, ' ') : 'Personal'}
             </span>
           </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3 w-full mt-4 shrink-0">
+          <button
+            type="button"
+            onClick={resetForm}
+            className="flex-1 py-3 rounded-lg bg-accent text-[#000] font-syne font-bold hover:bg-accent/90 transition-all min-h-[44px]"
+          >
+            Scan another
+          </button>
+          <Link
+            to="/insights"
+            className="flex-1 py-3 rounded-lg border border-border hover:bg-secondary text-text-primary font-medium transition-all min-h-[44px] flex items-center justify-center"
+          >
+            View insights
+          </Link>
         </div>
       </motion.div>
     );
@@ -632,7 +668,7 @@ export function UploadCard() {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass-card p-4 sm:p-6 flex flex-col min-h-[520px] md:h-[600px] h-auto hover:glow-border transition-shadow duration-300 w-full overflow-hidden"
+      className="glass-card p-4 sm:p-6 flex flex-col min-h-[520px] md:min-h-[600px] hover:glow-border transition-shadow duration-300 w-full overflow-hidden"
     >
       <div className="flex items-center justify-between mb-4 shrink-0">
         <h2 className="text-lg sm:text-xl text-text-primary font-syne font-semibold">Upload Receipt</h2>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Bot, User } from "lucide-react";
+import { Send, Bot } from "lucide-react";
 import { cn } from "../utils/cn";
 
 const INITIAL_MESSAGES = [
@@ -40,7 +40,7 @@ export function AICoachChat() {
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.6 }}
+      transition={{ delay: 0 }}
       className="glass-card p-0 flex flex-col h-full min-h-[440px] border-info/20 overflow-hidden"
     >
       <div className="p-3 sm:p-4 border-b border-border flex items-center gap-3 bg-surface/50 rounded-t-2xl shrink-0">
