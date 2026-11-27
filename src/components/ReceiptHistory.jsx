@@ -1,12 +1,10 @@
 import { motion } from "framer-motion";
 import { Receipt, ChevronRight } from "lucide-react";
 import { useUser } from "../context/UserContext";
-
-const getReceiptTotal = (receipt) => receipt.user_share || receipt.total_amount || 0;
+import { getUserSpend } from "../utils/receipt";
 
 export function ReceiptHistory() {
   const { receipts } = useUser();
-  console.log("HISTORY:", receipts);
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -41,7 +39,7 @@ export function ReceiptHistory() {
               </div>
             </div>
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-2">
-              <span className="font-bold text-text-primary text-xs sm:text-sm">₹{getReceiptTotal(receipt).toFixed(2)}</span>
+              <span className="font-bold text-text-primary text-xs sm:text-sm">₹{getUserSpend(receipt).toFixed(2)}</span>
               <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-info group-hover:translate-x-1 transition-all" />
             </div>
           </motion.div>

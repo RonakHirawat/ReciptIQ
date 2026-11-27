@@ -32,10 +32,10 @@ def scan_receipt():
         items = extract_items(raw_text)
         total_amount = extract_total(raw_text)
         
-        # Analyze items to guess the category and whether it's a shared expense
+        # Guess whether it's a shared expense. Each item keeps the category
+        # assigned by the classifier in extract_items; the receipt-level
+        # category is only returned as a suggestion.
         context = analyze_receipt_context(items)
-        for item in items:
-            item["category"] = context["suggested_category"]
 
         print(f"[scan] items={items}  total={total_amount}  context={context}")
 
@@ -79,13 +79,16 @@ def scan_receipt():
         })
 
     is_group_expense = data.get("is_group_expense", False)
-    user_share = data.get("user_share", total_amount)
+    user_share = data.get("user_share")
+    if user_share is None:
+        user_share = total_amount
     split_type = data.get("split_type", "none")
 
     temp_receipt = {
         "date": date_str,
         "items": processed_items,
         "total_amount": total_amount,
+        "user_share": user_share,
         "is_group_expense": is_group_expense
     }
     

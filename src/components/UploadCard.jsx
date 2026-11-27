@@ -3,12 +3,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { UploadCloud, FileText, Loader2, CheckCircle, Users, Split, User, AlertTriangle } from "lucide-react";
 import { cn } from "../utils/cn";
 import { useUser } from "../context/UserContext";
+import { apiUrl } from "../utils/api";
 
 export function UploadCard() {
-  const { userProfile, addReceipt } = useUser();
+  const { addReceipt } = useUser();
   const [mode, setMode] = useState('scan'); // 'scan' or 'manual'
   const [isDragging, setIsDragging] = useState(false);
-  const [step, setStep] = useState('upload'); // upload, scanning, verify_scan, ownership_check, ownership_details, done
+  const [step, setStep] = useState('upload'); // upload, scanning, verify_scan, ownership_check, ownership_details, done, error
   const [file, setFile] = useState(null);
 
   // Data Model State
@@ -21,6 +22,27 @@ export function UploadCard() {
 
   // Extracted Items State
   const [extractedItems, setExtractedItems] = useState([]);
+
+  // Error State
+  const [scanFailed, setScanFailed] = useState(false); // OCR ran but found nothing usable
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [pendingSave, setPendingSave] = useState(null); // last save attempt, for "Try again"
+
+  const resetForm = () => {
+    setStep('upload');
+    setMode('scan');
+    setFile(null);
+    setTotalAmount(0);
+    setUserShare(0);
+    setIsGroupExpense(null);
+    setSplitType(null);
+    setNumPeople(2);
+    setCustomShare("");
+    setExtractedItems([]);
+    setScanFailed(false);
+    setErrorMessage(null);
+    setPendingSave(null);
+  };
 
   const handleDragOver = (e) => {
     e.preventDefault();
@@ -40,37 +62,40 @@ export function UploadCard() {
   };
 
   const handleFile = async (selectedFile) => {
+    if (!selectedFile) return;
     setFile(selectedFile);
+    setScanFailed(false);
+    setErrorMessage(null);
     setStep('scanning');
 
     try {
       const formData = new FormData();
       formData.append("file", selectedFile);
 
-      const res = await fetch("http://127.0.0.1:5000/api/scan", {
+      const res = await fetch(apiUrl("/api/scan"), {
         method: "POST",
         body: formData
       });
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
       const data = await res.json();
 
-      if (data.items) {
-        setExtractedItems(data.items);
-        setTotalAmount(data.total_amount);
-        
-        // Auto-detect if this was likely a shared expense
-        if (typeof data.suggested_is_group === 'boolean') {
-          setIsGroupExpense(data.suggested_is_group);
-        }
+      const items = Array.isArray(data.items) ? data.items : [];
+      const total = Number(data.total_amount) || 0;
+      setExtractedItems(items);
+      setTotalAmount(total);
+      setScanFailed(items.length === 0 && total === 0);
+
+      // Auto-detect if this was likely a shared expense
+      if (typeof data.suggested_is_group === 'boolean') {
+        setIsGroupExpense(data.suggested_is_group);
       }
 
-      setTimeout(() => {
-        setStep('verify_scan');
-      }, 1000);
+      setStep('verify_scan');
     } catch (e) {
-      console.error("Failed to parse file", e);
-      setTimeout(() => {
-        setStep('verify_scan');
-      }, 1000);
+      console.error("Failed to scan file", e);
+      setPendingSave(null);
+      setErrorMessage("We couldn't reach the server to scan this receipt. Check your connection and try again, or enter it manually.");
+      setStep('error');
     }
   };
 
@@ -103,6 +128,8 @@ export function UploadCard() {
   };
 
   const finishUpload = async (finalShare, type, isGroup) => {
+    setPendingSave({ finalShare, type, isGroup });
+    setErrorMessage(null);
     setStep('scanning'); // Brief loading before done
 
     try {
@@ -115,37 +142,28 @@ export function UploadCard() {
         split_type: type
       };
 
-      const res = await fetch("http://127.0.0.1:5000/api/scan", {
+      const res = await fetch(apiUrl("/api/scan"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
       const data = await res.json();
-      console.log("SCAN RESPONSE:", data);
+      if (!data.receipt) throw new Error("Server did not return the saved receipt");
 
-      if (data.receipt) {
-        setExtractedItems(data.receipt.items);
-        setTotalAmount(data.receipt.total_amount);
-        addReceipt(data.receipt);
-      }
+      setExtractedItems(data.receipt.items);
+      setTotalAmount(data.receipt.total_amount);
+      addReceipt(data.receipt);
     } catch (e) {
       console.error("Failed to submit receipt", e);
+      setErrorMessage("Your receipt wasn't saved. Nothing has been lost on this screen, so you can try again.");
+      setStep('error');
+      return;
     }
 
+    setPendingSave(null);
     setStep('done');
-    setTimeout(() => {
-      // Reset
-      setStep('upload');
-      setMode('scan');
-      setFile(null);
-      setTotalAmount(0);
-      setUserShare(0);
-      setIsGroupExpense(null);
-      setSplitType(null);
-      setNumPeople(2);
-      setCustomShare("");
-      setExtractedItems([]);
-    }, 6000); // Give user time to read the result
+    setTimeout(resetForm, 6000); // Give user time to read the result
   };
 
   const renderUpload = () => {
@@ -267,8 +285,8 @@ export function UploadCard() {
           <input
             type="file"
             className="hidden"
-            accept="image/*,.pdf"
-            onChange={(e) => e.target.files && handleFile(e.target.files[0])}
+            accept="image/*"
+            onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); e.target.value = ""; }}
           />
         </label>
       </motion.div>
@@ -287,7 +305,18 @@ export function UploadCard() {
         <CheckCircle className="w-10 h-10 text-accent" />
       </div>
 
-      <p className="text-text-muted mb-2 text-center">Scan successful. Verify total:</p>
+      {scanFailed ? (
+        <div className="bg-danger/10 border border-danger/30 rounded-lg p-3 mb-4 w-full flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
+          <p className="text-sm text-text-primary text-left">
+            We couldn't read any items or a total from this image. Type the total below, or enter the receipt manually.
+          </p>
+        </div>
+      ) : (
+        <p className="text-text-muted mb-2 text-center">
+          Scan successful. {extractedItems.length} item{extractedItems.length === 1 ? "" : "s"} found. Verify total:
+        </p>
+      )}
 
       <div className="flex items-center justify-center gap-2 mb-6">
         <span className="text-2xl font-syne font-bold text-text-primary">₹</span>
@@ -310,8 +339,9 @@ export function UploadCard() {
       </p>
 
       <button
+        disabled={!totalAmount}
         onClick={submitFinalPayload}
-        className="w-full py-3 rounded-lg bg-accent text-[#000] font-syne font-bold hover:bg-accent/90 shadow-[0_0_15px_rgba(127,255,110,0.3)] transition-all"
+        className="w-full py-3 rounded-lg bg-accent text-[#000] font-syne font-bold hover:bg-accent/90 shadow-[0_0_15px_rgba(127,255,110,0.3)] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
       >
         Confirm & Continue
       </button>
@@ -370,7 +400,7 @@ export function UploadCard() {
       <h3 className="text-3xl font-syne font-bold text-text-primary mb-2">
         ₹{totalAmount.toFixed(2)}
       </h3>
-      <p className="text-text-muted mb-8 text-center">Data submitted successfully. {extractedItems.length} items found.</p>
+      <p className="text-text-muted mb-8 text-center">{extractedItems.length} item{extractedItems.length === 1 ? "" : "s"} on this receipt.</p>
 
       <h4 className="text-lg font-medium text-text-primary mb-4">Was this a shared expense?</h4>
       
@@ -514,6 +544,54 @@ export function UploadCard() {
     </motion.div>
   );
 
+  const renderError = () => (
+    <motion.div
+      key="error"
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 1.05 }}
+      className="flex-1 flex flex-col items-center justify-center border border-danger/30 rounded-xl p-6 bg-surface"
+    >
+      <div className="p-4 bg-danger/10 rounded-full mb-4">
+        <AlertTriangle className="w-10 h-10 text-danger" />
+      </div>
+      <h3 className="text-xl font-syne font-bold text-text-primary mb-2 text-center">Something went wrong</h3>
+      <p className="text-sm text-text-muted mb-6 text-center max-w-sm">{errorMessage}</p>
+
+      <div className="flex flex-col sm:flex-row gap-3 w-full">
+        {pendingSave ? (
+          <button
+            onClick={() => finishUpload(pendingSave.finalShare, pendingSave.type, pendingSave.isGroup)}
+            className="flex-1 py-3 rounded-lg bg-accent text-[#000] font-syne font-bold hover:bg-accent/90 transition-all min-h-[44px]"
+          >
+            Try again
+          </button>
+        ) : (
+          <button
+            onClick={() => (file ? handleFile(file) : resetForm())}
+            className="flex-1 py-3 rounded-lg bg-accent text-[#000] font-syne font-bold hover:bg-accent/90 transition-all min-h-[44px]"
+          >
+            Try again
+          </button>
+        )}
+        {!pendingSave && (
+          <button
+            onClick={() => { setErrorMessage(null); setMode('manual'); setStep('upload'); }}
+            className="flex-1 py-3 rounded-lg border border-border hover:bg-secondary text-text-primary font-medium transition-all min-h-[44px]"
+          >
+            Enter manually
+          </button>
+        )}
+        <button
+          onClick={resetForm}
+          className="flex-1 py-3 rounded-lg border border-border hover:bg-secondary text-text-muted font-medium transition-all min-h-[44px]"
+        >
+          Start over
+        </button>
+      </div>
+    </motion.div>
+  );
+
   const renderDone = () => {
 
     return (
@@ -585,6 +663,7 @@ export function UploadCard() {
           {step === 'ownership_check' && renderOwnershipCheck()}
           {step === 'ownership_details' && renderOwnershipDetails()}
           {step === 'done' && renderDone()}
+          {step === 'error' && renderError()}
         </AnimatePresence>
       </div>
     </motion.div>

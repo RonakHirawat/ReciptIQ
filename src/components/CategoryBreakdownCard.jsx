@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useUser } from "../context/UserContext";
+import { getUserSpend } from "../utils/receipt";
 
 const COLORS = [
   { color: "bg-danger", shadow: "shadow-[0_0_10px_#ff6b6b]" },
@@ -16,7 +17,7 @@ export function CategoryBreakdownCard() {
   const categoryTotals = {};
   
   receipts.forEach(r => {
-    const receiptTotal = r.user_share || r.total_amount || 0;
+    const receiptTotal = getUserSpend(r);
     const itemsSum = (r.items || []).reduce((sum, item) => sum + (item.price || 0), 0);
     
     if (itemsSum > 0) {
@@ -31,7 +32,7 @@ export function CategoryBreakdownCard() {
     }
   });
 
-  const totalSpent = receipts.reduce((sum, r) => sum + (r.user_share || r.total_amount || 0), 0);
+  const totalSpent = receipts.reduce((sum, r) => sum + getUserSpend(r), 0);
 
   const CATEGORIES = Object.keys(categoryTotals)
     .map((cat, idx) => ({

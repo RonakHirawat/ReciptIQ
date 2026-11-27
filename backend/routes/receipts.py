@@ -11,8 +11,9 @@ receipts_bp = Blueprint('receipts', __name__)
 
 @receipts_bp.route('/receipts', methods=['GET'])
 def get_receipts():
-    response = supabase.table("receipts").select("*").execute()
-    receipts = response.data
+    # Newest first: the frontend and the narrative treat receipts[0] as latest
+    response = supabase.table("receipts").select("*").order("date", desc=True).execute()
+    receipts = response.data or []
     health = calculate_health_score(receipts)
     insights = generate_behavior_insights(receipts)
     narrative = generate_narrative(receipts)

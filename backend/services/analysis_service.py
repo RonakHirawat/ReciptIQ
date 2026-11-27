@@ -1,8 +1,7 @@
 import re
-import os
-from datetime import datetime
 from thefuzz import fuzz
 from services.category_service import classify_category
+from services.behavior_service import user_spend
 
 # ---------------------------------------------------------------------------
 # (Impulse Detection logic has been removed and replaced by behavior_service)
@@ -21,103 +20,84 @@ _SKIP_ITEM_KEYWORDS = _TOTAL_KEYWORDS | {
     "tax", "vat", "gst", "tip", "change", "cash",
     "card", "receipt", "invoice", "date", "time",
     "phone", "tel", "store", "address",
-    "ph", "mob", "gstin", "cin", "fssai", "no.", "no:",
-    "thank", "bill"
+    "ph", "mob", "gstin", "cin", "fssai",
+    "thank", "bill",
+    "cgst", "sgst", "igst", "utgst", "cess", "discount", "round", "rounding",
+    "service charge", "subtotal", "sub total", "qty", "items"
 }
-
-_PRICE_RE = re.compile(
-    r"(?:[₹$€£]\s*)?(\d{1,6})\s*$"
+# Whole-word match so "cin" doesn't drop "Cappuccino", "cash" doesn't drop
+# "Cashew", "ph" doesn't drop "Alphonso", etc. "no." / "no:" handled separately.
+_SKIP_ITEM_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(k) for k in sorted(_SKIP_ITEM_KEYWORDS)) + r")\b|\bno[.:]",
+    re.IGNORECASE,
 )
+
+# An amount: "45", "45.5", "45.50", "1,234.50" or Indian grouping "1,23,456.00".
+_NUM = r"\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?"
+_CURRENCY = r"(?:₹|rs\.?|inr|[$€£])?"
+
+# Price at the end of an item line, optionally prefixed by a currency marker.
+_PRICE_RE = re.compile(_CURRENCY + r"\s*(" + _NUM + r")\s*$", re.IGNORECASE)
+_AMOUNT_RE = re.compile(_NUM)
+
+_MAX_AMOUNT = 1_000_000  # anything larger is almost certainly a code, not money
+
 
 def _parse_amount(s):
     try:
-        return float(re.sub(r"[^\d]", "", s))
-    except:
+        return float(s.replace(",", ""))
+    except (TypeError, ValueError):
         return 0.0
 
+
 # ---------------------------------------------------------------------------
-# TOTAL EXTRACTION (FIXED FOR UI + OCR)
+# TOTAL EXTRACTION
 # ---------------------------------------------------------------------------
+_PRIMARY_TOTAL_PHRASES = (
+    "grand total", "total payable", "net payable", "amount payable",
+    "net amount", "bill total", "total bill", "total amount",
+    "amount due", "total due", "balance due",
+)
+_NOT_A_TOTAL_PHRASES = (
+    "subtotal", "sub total", "sub-total", "total items", "total item",
+    "total qty", "total quantity", "total savings", "total discount",
+    "total tax", "total gst",
+)
+
+
+def _last_amount(line):
+    """Rightmost amount on the line (receipts put the money column last)."""
+    for raw in reversed(_AMOUNT_RE.findall(line)):
+        val = _parse_amount(raw)
+        if 0 < val < _MAX_AMOUNT:
+            return round(val, 2)
+    return None
+
+
 def extract_total(text):
-    final_candidates = []
+    primary, generic = [], []
 
     for line in text.splitlines():
-        line = line.strip()
-        lower = line.lower()
-
-        if "total" not in lower:
+        lower = line.strip().lower()
+        if not lower or any(p in lower for p in _NOT_A_TOTAL_PHRASES):
             continue
 
-        nums = re.findall(r"\d+", line)
+        is_primary = any(p in lower for p in _PRIMARY_TOTAL_PHRASES)
+        if not is_primary and "total" not in lower:
+            continue
 
-        cleaned = []
-        for num in nums:
-            val = int(num)
+        amount = _last_amount(line)
+        if amount is None:
+            continue
+        (primary if is_primary else generic).append(amount)
 
-            # remove garbage
-            if val > 10000:
-                continue
-
-            # fix OCR merge
-            if val > 500:
-                val = val % 1000
-
-            cleaned.append(val)
-
-        if cleaned:
-            print("DEBUG LINE:", line)
-            print("CLEANED:", cleaned)
-
-            # 🔥 KEY FIX → pick SMALLEST
-            final_candidates.append(min(cleaned))
-
-    if final_candidates:
-        return final_candidates[-1]
-
+    if primary:
+        return primary[-1]
+    if generic:
+        return generic[-1]
     return 0
-# # def extract_total(text):
-#     bill_candidates = []
-#     other_candidates = []
 
-#     for line in text.splitlines():
-#         line = line.strip()
-#         lower = line.lower()
 
-#         nums = re.findall(r"\d+", line)
-#         cleaned = []
-
-#         for num in nums:
-#             val = int(num)
-
-#             # remove garbage
-#             if val > 5000:
-#                 continue
-
-#             # fix OCR merge
-#             if val > 500:
-#                 val = val % 1000
-
-#             cleaned.append(val)
-
-#         if not cleaned:
-#             continue
-
-#         # 🔥 PRIORITY: "Total Bill" or "Payable"
-#         if "total bill" in lower or "payable" in lower:
-#             bill_candidates.append(cleaned[-1])
-
-#         elif "total" in lower:
-#             other_candidates.append(cleaned[-1])
-
-#     # 🔥 first priority
-#     if bill_candidates:
-#         return bill_candidates[-1]
-
-#     # fallback
-#     if other_candidates:
-#         return other_candidates[-1]
-
-#     return 0
 # ---------------------------------------------------------------------------
 # ITEM EXTRACTION (FIXED FOR UI SCREENSHOTS)
 # ---------------------------------------------------------------------------
@@ -131,7 +111,7 @@ def extract_items(text):
 
         lower = line.lower()
 
-        if any(k in lower for k in _SKIP_ITEM_KEYWORDS):
+        if _SKIP_ITEM_RE.search(lower):
             continue
 
         match = _PRICE_RE.search(line)
@@ -140,17 +120,12 @@ def extract_items(text):
 
         raw = match.group(1)
 
-        # Skip long codes (invoice / phone)
-        if len(raw) >= 5:
+        # Skip bare 5+ digit numbers with no decimals: barcodes, phone or invoice numbers
+        if "," not in raw and "." not in raw and len(raw) >= 5:
             continue
 
         price = _parse_amount(raw)
-
-        # Fix OCR merged values (232 → 32)
-        if price > 200:
-            price = price % 100
-
-        if not (1 <= price <= 200):
+        if not (0 < price < _MAX_AMOUNT):
             continue
 
         name = line[:match.start()].strip()
@@ -259,10 +234,10 @@ def generate_narrative(receipts):
     if not receipts:
         return "Start scanning receipts to unlock your behavioral insights."
 
-    total = sum(r.get("total_amount", 0) for r in receipts)
+    total = sum(user_spend(r) for r in receipts)
     count = len(receipts)
     
-    recent = receipts[-1] if receipts else {}
+    recent = receipts[0] if receipts else {}  # receipts are ordered newest first
     persona = recent.get("persona", "Planner")
     reflection = recent.get("behavior_summary", "You are tracking your spending well.")
 
@@ -277,10 +252,10 @@ def generate_reality_checks(receipts):
     if not receipts:
         return checks
         
-    recent = receipts[-1]
+    recent = receipts[0]  # receipts are ordered newest first
     
     # Basic check
-    total = sum(r.get("total_amount", 0) for r in receipts)
+    total = sum(user_spend(r) for r in receipts)
     if total > 10000:
         checks.append("Total spending has exceeded ₹10,000.")
         

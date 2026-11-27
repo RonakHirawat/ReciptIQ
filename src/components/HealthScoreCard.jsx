@@ -6,10 +6,10 @@ import { useUser } from "../context/UserContext";
 
 export function HealthScoreCard() {
   const { receipts, financialHealth } = useUser();
-  const score = financialHealth?.score || 100;
-  
-  const avgBehavior = financialHealth?.behavior_score || 0;
-  const grade = financialHealth?.grade || 'A';
+  // ?? not ||: a score of 0 is a real (worst) score, not "missing"
+  const score = financialHealth?.score ?? 100;
+  const avgBehavior = financialHealth?.behavior_score ?? 0;
+  const grade = financialHealth?.grade ?? 'A';
   const getStatus = (score) => {
     if (score >= 80) return { label: "Healthy Spender", color: "text-accent", stroke: "#7fff6e" };
     if (score >= 60) return { label: "Watch Your Habits", color: "text-info", stroke: "#6eb5ff" };
@@ -40,7 +40,7 @@ export function HealthScoreCard() {
         
         {/* Animated Ring */}
         <div className="relative flex items-center justify-center shrink-0">
-          <svg className="w-32 h-32 sm:w-40 sm:h-40 transform -rotate-90">
+          <svg viewBox="0 0 160 160" className="w-32 h-32 sm:w-40 sm:h-40 transform -rotate-90">
             {/* Background circle */}
             <circle
               cx="80"

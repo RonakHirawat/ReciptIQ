@@ -3,6 +3,7 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceD
 import { cn } from "../utils/cn";
 
 import { useUser } from "../context/UserContext";
+import { getUserSpend } from "../utils/receipt";
 
 const processTimelineData = (receipts) => {
   if (!receipts || receipts.length === 0) return [];
@@ -13,7 +14,7 @@ const processTimelineData = (receipts) => {
     // Assuming date is ISO string, grab just the YYYY-MM-DD or parse it
     const dateObj = new Date(r.date);
     const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
-    const spend = r.user_share || r.total_amount || 0;
+    const spend = getUserSpend(r);
     const hasBehavior = r.behavior_score > 50;
     
     if (!grouped[dayName]) {

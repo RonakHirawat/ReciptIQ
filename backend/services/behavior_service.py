@@ -1,5 +1,14 @@
 import datetime
 
+
+def user_spend(receipt):
+    """The user's own share of a receipt; falls back to the full total only when no share is recorded."""
+    share = receipt.get("user_share")
+    if share is None:
+        share = receipt.get("total_amount")
+    return share or 0
+
+
 def analyze_behavior(current_receipt, past_receipts):
     """
     Analyzes behavior based on the current receipt and historical receipts.
@@ -19,10 +28,13 @@ def analyze_behavior(current_receipt, past_receipts):
         is_weekend = False
         
     items = current_receipt.get("items", [])
+    # Full bill: used for item-mix ratios (item prices are for the whole bill)
     total_amount = current_receipt.get("total_amount", sum(item.get("price", 0) for item in items))
-    
-    # Calculate averages from past
-    past_totals = [r.get("total_amount", 0) for r in past_receipts]
+    # What the user actually paid: used for every "how much did you spend" comparison
+    my_spend = user_spend(current_receipt)
+
+    # Calculate averages from past (user's share, not the whole group bill)
+    past_totals = [user_spend(r) for r in past_receipts]
     avg_spend = sum(past_totals) / len(past_totals) if past_totals else 0
     
     # Analyze current items
@@ -40,7 +52,7 @@ def analyze_behavior(current_receipt, past_receipts):
         signals.append("Weekend non-essential purchase")
         score += 10
         
-    if avg_spend > 0 and total_amount > avg_spend * 3:
+    if avg_spend > 0 and my_spend > avg_spend * 3:
         signals.append("Spending 3x above normal")
         score += 25
         
@@ -58,7 +70,7 @@ def analyze_behavior(current_receipt, past_receipts):
             
     if past_hours:
         avg_hour = sum(past_hours) / len(past_hours)
-        if abs(avg_hour - hour) > 6 and total_amount > avg_spend:
+        if abs(avg_hour - hour) > 6 and my_spend > avg_spend:
             signals.append("Sudden behavior deviation")
             score += 30
             
@@ -96,8 +108,8 @@ def analyze_behavior(current_receipt, past_receipts):
 
     # 5. Reality Check Engine
     reality_check = ""
-    if avg_spend > 0 and total_amount > avg_spend * 3:
-        ratio = round(total_amount / avg_spend, 1)
+    if avg_spend > 0 and my_spend > avg_spend * 3:
+        ratio = round(my_spend / avg_spend, 1)
         reality_check = f"This purchase is {ratio}x higher than your usual spending."
     elif is_weekend and past_receipts:
         weekend_past = sum(1 for r in past_receipts if datetime.datetime.fromisoformat(r.get("date", datetime.datetime.utcnow().isoformat()).replace("Z", "").split(".")[0]).weekday() >= 5)

@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Sparkles, Clock, Repeat, AlertCircle } from "lucide-react";
 import { useUser } from "../context/UserContext";
+import { getUserSpend } from "../utils/receipt";
 
 export function BehaviorInsightsCard() {
   const { receipts } = useUser();
@@ -54,8 +55,7 @@ export function BehaviorInsightsCard() {
     }
 
     if (receipts.length > 0) {
-      const totalSpent = receipts.reduce((sum, r) => sum + (r.user_share || r.total_amount || 0), 0);
-      console.log("INSIGHTS TOTAL:", totalSpent);
+      const totalSpent = receipts.reduce((sum, r) => sum + getUserSpend(r), 0);
       INSIGHTS.push({
         id: 3,
         icon: <AlertCircle className="w-5 h-5 text-accent" />,

@@ -1,7 +1,13 @@
 Flask==3.0.0
 Flask-Cors==4.0.0
+python-dotenv>=1.0
+supabase>=2.0
+# OCR
 pytesseract==0.3.10
 Pillow==10.3.0
 opencv-python
-joblib
+numpy
+# Parsing / categorisation
+thefuzz>=0.20
+sentence-transformers>=2.2
 scikit-learn
